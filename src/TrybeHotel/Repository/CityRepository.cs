@@ -1,6 +1,5 @@
 using TrybeHotel.Models;
 using TrybeHotel.Dto;
-
 namespace TrybeHotel.Repository
 {
     public class CityRepository : ICityRepository
@@ -14,35 +13,26 @@ namespace TrybeHotel.Repository
         // 2. Desenvolva o endpoint GET /city
         public IEnumerable<CityDto> GetCities()
         {
-            try{
-                var cities = _context.Cities.ToList();
-                var cityDtos = cities.Select(city => new CityDto{
-                    CityId = city.CityId,
-                    Name = city.Name,
-                    });
-                return cityDtos;
-            }
-            catch (Exception e){
-                throw new Exception(e.Message);
-            }
+            var list = _context.Cities.ToList();
+
+            return list.Select(c => new CityDto
+            {
+                CityId = c.CityId,
+                Name = c.Name
+            });
         }
 
         // 3. Desenvolva o endpoint POST /city
-        public CityDto AddCity(City city){
-            try{
-                _context.Cities.Add(city);
-                _context.SaveChanges();
-                return MapToCityDto(city);
-            }
-            catch (Exception e){
-                throw new Exception("Failed to add city: " + e.Message);
-            }
-        }
+        public CityDto AddCity(City city)
+        {
+            var newCity =_context.Cities.Add(city);
 
-        private CityDto MapToCityDto(City city){
-            return new CityDto{
-                CityId = city.CityId,
-                Name = city.Name,
+            _context.SaveChanges();
+
+            return new CityDto
+            {
+                CityId = newCity.Entity.CityId,
+                Name = newCity.Entity.Name,
             };
         }
 

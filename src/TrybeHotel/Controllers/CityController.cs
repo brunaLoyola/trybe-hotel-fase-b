@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TrybeHotel.Models;
 using TrybeHotel.Repository;
-
 namespace TrybeHotel.Controllers
 {
     [ApiController]
@@ -13,21 +12,17 @@ namespace TrybeHotel.Controllers
         {
             _repository = repository;
         }
-        
+
+        // 2. Desenvolva o endpoint GET /city
         [HttpGet]
         public IActionResult GetCities(){
             return Ok(_repository.GetCities());
         }
 
+        // 3. Desenvolva o endpoint POST /city
         [HttpPost]
         public IActionResult PostCity([FromBody] City city){
-            try{
-                var newCity = _repository.AddCity(city);
-                return Created("", newCity);
-            }
-            catch (Exception e){
-                return BadRequest("Failed to create city: " + e.Message);
-            }       
+            return Created("", _repository.AddCity(city));
         }
     }
 }

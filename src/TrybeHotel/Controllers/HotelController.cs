@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Mvc;
 using TrybeHotel.Models;
 using TrybeHotel.Repository;
 using TrybeHotel.Dto;
-
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 namespace TrybeHotel.Controllers
 {
     [ApiController]
@@ -10,38 +12,23 @@ namespace TrybeHotel.Controllers
     public class HotelController : Controller
     {
         private readonly IHotelRepository _repository;
-
         public HotelController(IHotelRepository repository)
         {
             _repository = repository;
         }
-        
+
+        // 4. Desenvolva o endpoint GET /hotel
         [HttpGet]
-        public IActionResult GetHotels()
-        {
-            try
-            {
-                var hotels = _repository.GetHotels();
-                return Ok(hotels);
-            }
-            catch (Exception e)
-            {
-                return StatusCode(500, "Internal server error: " + e.Message);
-            }
+        public IActionResult GetHotels(){
+            return Ok(_repository.GetHotels());
         }
 
+        // 5. Desenvolva o endpoint POST /hotel
         [HttpPost]
-        public IActionResult PostHotel([FromBody] Hotel hotel)
-        {
-            try
-            {
-                var newHotelDto = _repository.AddHotel(hotel);
-                return Created("", newHotelDto);
-            }
-            catch (Exception e)
-            {
-                return StatusCode(500, "Internal server error: " + e.Message);
-            }
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        [Authorize(Policy = "Admin")]
+        public IActionResult PostHotel([FromBody] Hotel hotel){
+            return Created("", _repository.AddHotel(hotel));
         }
 
 

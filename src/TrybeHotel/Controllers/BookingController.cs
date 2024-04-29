@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 using TrybeHotel.Dto;
-
 namespace TrybeHotel.Controllers
 {
     [ApiController]
@@ -21,14 +20,36 @@ namespace TrybeHotel.Controllers
         }
 
         [HttpPost]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        [Authorize(Policy = "Client")]
         public IActionResult Add([FromBody] BookingDtoInsert bookingInsert){
-            throw new NotImplementedException();
+            try
+            { 
+                var identity = HttpContext.User.Identity as ClaimsIdentity;
+                var email = identity.Claims.First(c => c.Type == ClaimTypes.Email).Value;
+                return Created("", _repository.Add(bookingInsert, email));
+            }
+            catch (Exception e)
+            { 
+                return Unauthorized(new { message = e.Message }); 
+            } 
         }
 
 
         [HttpGet("{Bookingid}")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        [Authorize(Policy = "Client")]
         public IActionResult GetBooking(int Bookingid){
-           throw new NotImplementedException();
+            try
+            {
+                var identity = HttpContext.User.Identity as ClaimsIdentity;
+                var email = identity.Claims.First(c => c.Type == ClaimTypes.Email).Value;
+                return Ok(_repository.GetBooking(Bookingid, email!));
+            }
+            catch (Exception e)
+            {
+                return Unauthorized(new { message = e.Message });
+            }
         }
     }
 }

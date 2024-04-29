@@ -1,5 +1,6 @@
 using TrybeHotel.Models;
 using TrybeHotel.Dto;
+using Microsoft.EntityFrameworkCore;
 
 namespace TrybeHotel.Repository
 {
@@ -14,52 +15,35 @@ namespace TrybeHotel.Repository
         // 4. Desenvolva o endpoint GET /hotel
         public IEnumerable<HotelDto> GetHotels()
         {
-            var hotels = _context.Hotels.Select(hotel => new HotelDto
-            {
-                HotelId = hotel.HotelId,
-                Name = hotel.Name,
-                Address = hotel.Address,
-                CityId = hotel.CityId,
-                CityName = hotel.City.Name
-            }).ToList();
+            var list = _context.Hotels.ToList();
 
-            return hotels;
+            return list.Select(h => new HotelDto
+            {
+                HotelId = h.HotelId,
+                Name = h.Name,
+                Address = h.Address,
+                CityId = h.CityId,
+                CityName = h.City?.Name
+            });
         }
-        
+
         // 5. Desenvolva o endpoint POST /hotel
-       public HotelDto AddHotel(Hotel hotel){
-        try
+        public HotelDto AddHotel(Hotel hotel)
         {
             _context.Hotels.Add(hotel);
+
             _context.SaveChanges();
 
-            var hotelEntity = _context.Hotels.FirstOrDefault(h => h.HotelId == hotel.HotelId);
-            if (hotelEntity == null)
-            {
-                throw new Exception("Hotel Not Found");
-            }
+            var newHotel = _context.Hotels.Include(c => c.City).Where(h => h.HotelId == hotel.HotelId).FirstOrDefault();
 
-            var city = _context.Cities.FirstOrDefault(c => c.CityId == hotelEntity.CityId);
-            if (city == null)
+            return new HotelDto
             {
-                throw new Exception("City Not Found");
-            }
-
-            var hotelDto = new HotelDto
-            {
-                HotelId = hotelEntity.HotelId,
-                Name = hotelEntity.Name,
-                Address = hotelEntity.Address,
-                CityId = city.CityId,
-                CityName = city.Name
+                HotelId = newHotel.HotelId,
+                Name = newHotel.Name,
+                Address = newHotel.Address,
+                CityId = newHotel.CityId,
+                CityName = newHotel.City?.Name,
             };
-
-            return hotelDto;
-            }
-        catch (Exception e)
-        {
-            throw new Exception(e.Message);
         }
     }
-}
 }

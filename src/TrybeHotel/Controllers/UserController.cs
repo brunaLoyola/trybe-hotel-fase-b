@@ -19,8 +19,20 @@ namespace TrybeHotel.Controllers
         }
         
         [HttpGet]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        [Authorize(Policy = "Admin")]
         public IActionResult GetUsers(){
-            throw new NotImplementedException();
+            try {
+                var response = _repository.GetUsers();
+
+                return Ok(response);
+            }
+            catch (Exception e)
+            {
+                return Unauthorized(new { message = e.Message });
+
+            }
+
         }
 
         [HttpPost]

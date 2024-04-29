@@ -18,12 +18,10 @@ namespace TrybeHotel.Repository
         public UserDto Login(LoginDto login)
         {
             var user = _context.Users.FirstOrDefault(u => u.Email == login.Email && u.Password == login.Password);
-
             if (user == null)
             {
-                return null;
+                throw new Exception("Incorrect e-mail or password");
             }
-
             return new UserDto
             {
                 UserId = user.UserId,
@@ -32,7 +30,7 @@ namespace TrybeHotel.Repository
                 UserType = user.UserType
             };
         }
-        
+
         public UserDto Add(UserDtoInsert user)
         {
             var existingUser = _context.Users.FirstOrDefault(u => u.Email == user.Email);
@@ -70,7 +68,27 @@ namespace TrybeHotel.Repository
 
         public IEnumerable<UserDto> GetUsers()
         {
-           throw new NotImplementedException();
+           try {
+
+                if (_context.Users.Count() == 0)
+                {
+                    throw new Exception("No users found");
+                }
+
+                var users = _context.Users.Select(u => new UserDto
+                {
+                    UserId = u.UserId,
+                    Name = u.Name,
+                    Email = u.Email,
+                    UserType = u.UserType
+                }).ToList();
+
+                return users;
+           }
+           catch (Exception ex)
+           {
+               throw new Exception(ex.Message);
+           }
         }
 
     }
