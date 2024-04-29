@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TrybeHotel.Models;
 using TrybeHotel.Repository;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace TrybeHotel.Controllers
 {
@@ -17,20 +14,42 @@ namespace TrybeHotel.Controllers
             _repository = repository;
         }
 
-        [HttpGet("{HotelId}")]
-        public IActionResult GetRoom(int HotelId){
-            throw new NotImplementedException();
-        }
+        // 6. Desenvolva o endpoint GET /room/:hotelId
+       [HttpGet("{hotelId}")]
+public IActionResult GetRooms(int hotelId)
+{
+    try
+    {
+        var rooms = _repository.GetRooms(hotelId);
+        return Ok(rooms);
+    }
+    catch (Exception e)
+    {
+        return StatusCode(500, "Internal server error: " + e.Message);
+    }
+}
 
+
+
+        // 7. Desenvolva o endpoint POST /room
         [HttpPost]
-        public IActionResult PostRoom([FromBody] Room room){
-            throw new NotImplementedException();
-        }
-
+public IActionResult PostRoom([FromBody] Room room)
+{
+    try
+    {
+        var newRoomDto = _repository.AddRoom(room);
+        return Created("", newRoomDto);
+    }
+    catch (Exception e)
+    {
+        return StatusCode(500, "Internal server error: " + e.Message);
+    }
+}
+        // 8. Desenvolva o endpoint DELETE /room/:roomId
         [HttpDelete("{RoomId}")]
         public IActionResult Delete(int RoomId)
         {
-            throw new NotImplementedException();
-        }
+            _repository.DeleteRoom(RoomId);
+            return NoContent();}
     }
 }

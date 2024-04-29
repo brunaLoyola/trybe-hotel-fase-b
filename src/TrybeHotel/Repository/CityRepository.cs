@@ -11,14 +11,39 @@ namespace TrybeHotel.Repository
             _context = context;
         }
 
+        // 2. Desenvolva o endpoint GET /city
         public IEnumerable<CityDto> GetCities()
         {
-            throw new NotImplementedException();
+            try{
+                var cities = _context.Cities.ToList();
+                var cityDtos = cities.Select(city => new CityDto{
+                    CityId = city.CityId,
+                    Name = city.Name,
+                    });
+                return cityDtos;
+            }
+            catch (Exception e){
+                throw new Exception(e.Message);
+            }
         }
 
-        public CityDto AddCity(City city)
-        {
-            throw new NotImplementedException();
+        // 3. Desenvolva o endpoint POST /city
+        public CityDto AddCity(City city){
+            try{
+                _context.Cities.Add(city);
+                _context.SaveChanges();
+                return MapToCityDto(city);
+            }
+            catch (Exception e){
+                throw new Exception("Failed to add city: " + e.Message);
+            }
+        }
+
+        private CityDto MapToCityDto(City city){
+            return new CityDto{
+                CityId = city.CityId,
+                Name = city.Name,
+            };
         }
 
     }

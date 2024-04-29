@@ -11,14 +11,50 @@ namespace TrybeHotel.Repository
             _context = context;
         }
 
+        // 4. Desenvolva o endpoint GET /hotel
         public IEnumerable<HotelDto> GetHotels()
         {
-            throw new NotImplementedException();
+            var hotels = _context.Hotels.Select(hotel => new HotelDto
+            {
+                HotelId = hotel.HotelId,
+                Name = hotel.Name,
+                Address = hotel.Address,
+                CityId = hotel.CityId,
+                CityName = hotel.City.Name
+            }).ToList();
+
+            return hotels;
         }
         
+        // 5. Desenvolva o endpoint POST /hotel
         public HotelDto AddHotel(Hotel hotel)
         {
-            throw new NotImplementedException();
-        }
+        try
+             {
+                 _context.Hotels.Add(hotel);
+                 _context.SaveChanges();
+
+                 var hotelEntity = _context.Hotels.FirstOrDefault(h => h.HotelId == hotel.HotelId)
+                                 ?? throw new Exception("Hotel Not Found");
+
+                 var city = _context.Cities.FirstOrDefault(c => c.CityId == hotelEntity.CityId)
+                             ?? throw new Exception("City Not Found");
+
+                 var hotelDto = new HotelDto
+                 {
+                     HotelId = hotelEntity.HotelId,
+                     Name = hotelEntity.Name,
+                     Address = hotelEntity.Address,
+                     CityId = city.CityId,
+                     CityName = city.Name
+                 };
+
+                 return hotelDto;
+             }
+             catch (Exception e)
+             {
+                 throw new Exception(e.Message);
+             }
+         }
     }
 }

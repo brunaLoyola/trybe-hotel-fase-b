@@ -10,13 +10,14 @@ using System.Text.Json;
 using System.Diagnostics;
 using System.Xml;
 using System.IO;
-
-
+using System.Text;
+using Microsoft.VisualStudio.TestPlatform.ObjectModel.Client;
+using Moq;
+using System.Linq.Expressions;
 
 public class IntegrationTest: IClassFixture<WebApplicationFactory<Program>>
 {
      public HttpClient _clientTest;
-
      public IntegrationTest(WebApplicationFactory<Program> factory)
     {
         //_factory = factory;
@@ -28,7 +29,6 @@ public class IntegrationTest: IClassFixture<WebApplicationFactory<Program>>
                 {
                     services.Remove(descriptor);
                 }
-
                 services.AddDbContext<ContextTest>(options =>
                 {
                     options.UseInMemoryDatabase("InMemoryTestDatabase");
@@ -61,27 +61,80 @@ public class IntegrationTest: IClassFixture<WebApplicationFactory<Program>>
                     appContext.Rooms.Add(new Room { RoomId = 8, Name = "Room 8", Capacity = 3, Image = "Image 8", HotelId = 3 });
                     appContext.Rooms.Add(new Room { RoomId = 9, Name = "Room 9", Capacity = 4, Image = "Image 9", HotelId = 3 });
                     appContext.SaveChanges();
-                    appContext.Users.Add(new User { UserId = 1, Name = "Ana", Email = "ana@trybehotel.com", Password = "Senha1", UserType = "admin" });
-                    appContext.Users.Add(new User { UserId = 2, Name = "Beatriz", Email = "beatriz@trybehotel.com", Password = "Senha2", UserType = "client" });
-                    appContext.Users.Add(new User { UserId = 3, Name = "Laura", Email = "laura@trybehotel.com", Password = "Senha3", UserType = "client" });
-                    appContext.SaveChanges();
-                    appContext.Bookings.Add(new Booking { BookingId = 1, CheckIn = new DateTime(2023, 07, 02), CheckOut = new DateTime(2023, 07, 03), GuestQuant = 1, UserId = 2, RoomId = 1});
-                    appContext.Bookings.Add(new Booking { BookingId = 2, CheckIn = new DateTime(2023, 07, 02), CheckOut = new DateTime(2023, 07, 03), GuestQuant = 1, UserId = 3, RoomId = 4});
-                    appContext.SaveChanges();
                 }
             });
         }).CreateClient();
     }
- 
-    [Trait("Category", "Meus testes")]
-    [Theory(DisplayName = "Executando meus testes")]
+
+    [Trait("Category", "Meus Testes")]
+    [Theory(DisplayName = "Teste Get City")]
     [InlineData("/city")]
     public async Task TestGet(string url)
     {
         var response = await _clientTest.GetAsync(url);
         Assert.Equal(System.Net.HttpStatusCode.OK, response?.StatusCode);
+
+        var responseString = await response.Content.ReadAsStringAsync();
+        var cities = JsonConvert.DeserializeObject<IEnumerable<City>>(responseString);
+        Assert.NotNull(cities);
+        Assert.NotEmpty(cities);
     }
-   
-    
-    
+
+    [Theory(DisplayName = "Teste Post City")]
+    [InlineData("/city")]
+    public async Task TestAddCity(string url)
+    {
+        var city = new City { Name = "New city" };
+        var jsonCity = JsonConvert.SerializeObject(city);
+        var content = new StringContent(jsonCity, Encoding.UTF8, "application/json");
+        var response = await _clientTest.PostAsync(url, content);
+        Assert.Equal(System.Net.HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Theory(DisplayName = "Teste Get Hotel")]
+    [InlineData("/hotel")]
+    public async Task TestGetHotel(string url)
+    {
+        var response = await _clientTest.GetAsync(url);
+        Assert.Equal(System.Net.HttpStatusCode.OK, response?.StatusCode);
+    }
+
+    [Theory(DisplayName = "Teste Post Hotel")]
+    [InlineData("/hotel")]
+    public async Task TestAddHotel(string url)
+    {
+        var hotel = new Hotel { Name = "New Hotel", Address = "New Address", CityId = 1 };
+        var jsonHotel = JsonConvert.SerializeObject(hotel);
+        var content = new StringContent(jsonHotel, Encoding.UTF8, "application/json");
+        var response = await _clientTest.PostAsync(url, content);
+        Assert.Equal(System.Net.HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Theory(DisplayName = "Teste GetRoomById")]
+    [InlineData("/room/1")]
+    public async Task TestGetRoom(string url)
+    {
+        var response = await _clientTest.GetAsync(url);
+        Assert.Equal(System.Net.HttpStatusCode.OK, response?.StatusCode);
+    }
+
+    [Theory(DisplayName = "Teste Post Room")]
+    [InlineData("/room")]
+    public async Task TestAddRoom(string url)
+    {
+        var room = new Room { Name = "New Room", Capacity = 2, Image = "New Room Image", HotelId = 1 };
+        var jsonRoom = JsonConvert.SerializeObject(room);
+        var content = new StringContent(jsonRoom, Encoding.UTF8, "application/json");
+        var response = await _clientTest.PostAsync(url, content);
+        Assert.Equal(System.Net.HttpStatusCode.Created, response.StatusCode);
+    }
+
+
+    [Theory(DisplayName = "Teste Delete Room")]
+    [InlineData("/room/1")]
+    public async Task TestDeleteRoom(string url)
+    {
+        var response = await _clientTest.DeleteAsync(url);
+        Assert.Equal(System.Net.HttpStatusCode.NoContent, response.StatusCode);
+    }
 }
